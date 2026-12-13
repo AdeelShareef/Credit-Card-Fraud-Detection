@@ -4,4 +4,4 @@ python-multipart
 pandas
 numpy
 joblib
-scikit-learn==1.6.1
+scikit-learn==1.10.0
