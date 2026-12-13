@@ -1,159 +1,209 @@
-![Credit Card Fraud Detection](docs/assets/banner.svg)
-
-[![CI](https://github.com/Preritsangwan17/Credit-Card-Fraud-Detection/actions/workflows/ci.yml/badge.svg)](https://github.com/Preritsangwan17/Credit-Card-Fraud-Detection/actions/workflows/ci.yml)
-
 # Credit Card Fraud Detection
 
-An end-to-end machine-learning project for detecting fraudulent credit-card transactions in a highly imbalanced dataset. The project compares Logistic Regression and Random Forest, selects the stronger model using validation Average Precision, tunes the classification threshold on validation data, and evaluates the final model once on a held-out test set.
+An end-to-end machine learning project that identifies potentially fraudulent credit card transactions using a Random Forest classifier.
 
+The project combines a Python machine learning pipeline with a FastAPI backend and a React dashboard for transaction analysis, CSV uploads, prediction results, and model performance monitoring.
 
-**Project status:** evaluated research baseline for rare-event classification.
+## Overview
 
-[Quick start](#quick-start) · [Results](#reproduced-evaluation) · [Architecture](#model-development-architecture) · [Model card](docs/MODEL_CARD.md) · [Contributing](CONTRIBUTING.md)
+Credit card fraud detection is a challenging classification problem because fraudulent transactions represent a very small proportion of all transactions.
 
-## Project highlights
+This project addresses that imbalance through model comparison, class weighting, threshold optimization, and evaluation using metrics beyond accuracy.
 
-- Removes exact duplicate rows before model development.
-- Uses stratified train/validation/test splits so every split preserves the rare fraud class.
-- Compares a class-weighted Logistic Regression pipeline with a class-weighted Random Forest.
-- Selects the model using Average Precision, which is more informative than accuracy for rare-event detection.
-- Tunes the decision threshold by maximizing validation F1 score.
-- Saves the trained model, threshold, and required feature order together in one Joblib artifact.
-- Includes reusable command-line scripts for training and batch prediction.
+## Features
 
-## Model-development architecture
+- Credit card transaction fraud classification.
+- Comparison of Logistic Regression and Random Forest.
+- Handling of class imbalance.
+- Validation-based model selection and threshold tuning.
+- Batch prediction through a Python command-line interface.
+- FastAPI backend for model inference.
+- React dashboard with a clean interface.
+- CSV upload and prediction export.
+- Model performance and transaction distribution analytics.
 
-```mermaid
-flowchart TD
-  D["Anonymized transactions"] --> S["Deduplicate and split"]
-  S --> T["Training: fit two models"]
-  S --> V["Validation: select model and threshold"]
-  T --> V
-  V --> E["Test: report performance once"]
-  E --> A["Save model, threshold and features"]
-```
+## Technology Stack
 
-## Reproduced evaluation
+| Area | Technologies |
+|---|---|
+| Programming | Python, JavaScript |
+| Machine Learning | Scikit-learn, Random Forest, Logistic Regression |
+| Data Processing | Pandas, NumPy |
+| Backend | FastAPI |
+| Frontend | React, Vite, Tailwind CSS |
+| Visualization | Recharts |
+| Model Storage | Joblib |
 
-The recorded experiment uses `src/train.py` on the full dataset with seed 42
-and scikit-learn 1.6.1. After deduplication: 170,235 training rows, 56,745 validation rows and
-56,746 test rows. The [evaluation record](reports/metrics.json) includes dataset SHA-256 and
-runtime versions. The following tables describe the recorded run; the included saved model is the
-original notebook artifact. Retrain to create the artifact associated with this benchmark.
+## Model Development
 
-### Validation model comparison
+The machine learning workflow includes:
 
-| Model | Validation Average Precision |
-|---|---:|
-| Logistic Regression | 0.7868 |
-| Random Forest | **0.8488** |
+1. Loading and preprocessing transaction data.
+2. Removing exact duplicate records.
+3. Creating stratified training, validation, and test splits.
+4. Training class-weighted Logistic Regression and Random Forest models.
+5. Selecting the model using validation Average Precision.
+6. Optimizing the decision threshold using validation F1 score.
+7. Evaluating the selected model on held-out test data.
+8. Saving the model, threshold, and feature order in a Joblib artifact.
 
-Random Forest was selected. The validation-tuned decision threshold was `0.4796291900916881`.
+## Evaluation Results
 
-### Final held-out test results
+The recorded experiment reports the following held-out test results:
 
 | Metric | Score |
 |---|---:|
-| Accuracy | 0.999383 |
-| Precision | **0.884615** |
-| Recall | **0.726316** |
-| F1 score | **0.797688** |
-| Average Precision | **0.770114** |
+| Accuracy | 99.9383% |
+| Precision | 88.4615% |
+| Recall | 72.6316% |
+| F1 Score | 79.7688% |
+| Average Precision | 77.0114% |
 
-Final confusion matrix:
+### Confusion Matrix
 
-| | Predicted genuine | Predicted fraud |
+| | Predicted Genuine | Predicted Fraud |
 |---|---:|---:|
-| Actual genuine | 56,642 | 9 |
-| Actual fraud | 26 | 69 |
+| Actual Genuine | 56,642 | 9 |
+| Actual Fraud | 26 | 69 |
 
-Accuracy is shown for completeness, but it is not the main success metric because genuine transactions greatly outnumber frauds. Precision, recall, F1, Average Precision, and the confusion matrix give the more meaningful picture.
+Accuracy alone is not sufficient for evaluating fraud detection because the dataset is highly imbalanced. Precision, recall, F1 score, Average Precision, and the confusion matrix provide additional insight into model performance.
 
-## Repository structure
+The results describe an experiment on the supplied dataset and should not be interpreted as guaranteed real-world or production performance.
 
-| Path | Purpose |
-|---|---|
-| `src/train.py` | Model comparison, threshold selection and held-out evaluation |
-| `src/predict.py` | Batch prediction with the saved feature schema |
-| `notebooks/` | Original step-by-step exploration |
-| `models/` | Saved notebook artifact and artifact documentation |
-| `reports/metrics.json` | Reproduced evaluation with dataset fingerprint |
-| `examples/` | Illustrative input rows for the prediction command |
-| `data/README.md` | Dataset download instructions |
-| `tests/` | Training, prediction and schema regression checks |
+## Project Structure
+
+```text
+Credit-Card-Fraud-Detection/
+├── backend/
+│   ├── main.py
+│   └── requirements.txt
+├── data/
+│   └── README.md
+├── docs/
+│   └── MODEL_CARD.md
+├── examples/
+│   ├── transactions.csv
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+├── models/
+│   ├── creditcard_fraud_model.joblib
+│   └── README.md
+├── notebooks/
+│   └── credit_card_fraud_detection.ipynb
+├── reports/
+│   └── metrics.json
+├── src/
+│   ├── train.py
+│   └── predict.py
+├── tests/
+├── requirements.txt
+├── requirements-dev.txt
+└── README.md
+```
 
 ## Dataset
 
-This project uses the public **Credit Card Fraud Detection** dataset published on Kaggle by the Machine Learning Group at Université Libre de Bruxelles. It contains anonymized PCA features `V1`–`V28`, plus `Time`, `Amount`, and the target `Class` (`0` = genuine, `1` = fraud).
+This project uses the Credit Card Fraud Detection dataset published on Kaggle by the Machine Learning Group at Université Libre de Bruxelles.
 
-Download it from [Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) and place the extracted file at:
+The dataset contains anonymized transaction features, including:
+
+- `Time`
+- `Amount`
+- `V1` through `V28`
+- `Class` — target label (`0` = genuine, `1` = fraud)
+
+Download the dataset from:
+
+https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+
+Place the downloaded CSV at:
 
 ```text
 data/creditcard.csv
 ```
 
-The CSV is not committed because it is approximately 151 MB and exceeds GitHub's normal 100 MB per-file limit.
+The original dataset is not included in this repository because of its large file size and GitHub's file-size restrictions.
 
-## Quick start
+## Installation and Setup
+
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Preritsangwan17/Credit-Card-Fraud-Detection.git
+git clone https://github.com/AdeelShareef/Credit-Card-Fraud-Detection.git
 cd Credit-Card-Fraud-Detection
-python3 -m venv .venv
-source .venv/bin/activate
+```
+
+### 2. Set up the Python environment
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-After placing `creditcard.csv` inside `data/`, train and save a fresh model:
+### 3. Train the model
+
+After placing the dataset in `data/creditcard.csv`, run:
 
 ```bash
 python src/train.py
 ```
 
-Run predictions on a CSV containing the 30 input features (the target column is optional):
+### 4. Run batch predictions
 
 ```bash
-python src/predict.py --input examples/transactions.csv --output predictions.csv
+python src/predict.py \
+  --input examples/transactions.csv \
+  --output predictions.csv
 ```
 
-To explore the work step by step:
+### 5. Start the backend
+
+Open a terminal in the project root:
 
 ```bash
-jupyter lab notebooks/credit_card_fraud_detection.ipynb
+cd backend
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --reload --port 8000
 ```
 
-## Evaluation limits
+### 6. Start the frontend
 
-- The notebook preserves the original learning sequence, including an early exploratory baseline.
-  Its earlier test split overlaps the later experiment; use `src/train.py` for one consistent benchmark.
-- Random stratified splits measure this dataset experiment, not future production fraud performance.
-  Temporal validation and transaction-group leakage checks are still needed for deployment.
-- Threshold tuning maximizes validation F1. A bank would choose a threshold using review capacity,
-  false-positive cost, missed-fraud cost and monitored recall.
-- Class weighting changes the score distribution. `fraud_probability` is a model score, not a calibrated
-  real-world risk estimate.
-
-## Important model note
-
-The included Joblib file was created with scikit-learn 1.6.1. Only load model files from trusted sources because serialized Python artifacts can execute code during loading.
-
-## Verification
+Open another terminal:
 
 ```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
+cd frontend
+npm install
+npm run dev
 ```
 
-The prediction example demonstrates the input contract. Its synthetic rows are not evidence of model accuracy.
+Open the local Vite URL displayed in your terminal, normally:
+
+```text
+http://localhost:5173
+```
+
+## Limitations and Responsible Use
+
+- The evaluation is based on a public historical dataset.
+- Random stratified splits do not guarantee performance on future transactions.
+- Fraud probability scores should not automatically be interpreted as calibrated real-world risk.
+- Threshold selection involves trade-offs between false positives and missed fraud.
+- This project is an educational and experimental system, not a certified banking fraud prevention service.
+
+## Model Documentation
+
+For additional details about intended use, input features, evaluation methodology, and limitations, see [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
 
 ## Author
 
-**Prerit Sangwan**  
-B.Tech CSE (AI/ML) student  
-GitHub: [@Preritsangwan17](https://github.com/Preritsangwan17)
+**Adeel Shareef**
 
+GitHub: [@AdeelShareef](https://github.com/AdeelShareef)
 
-## Model documentation
+---
 
-See the [model card](docs/MODEL_CARD.md) for the intended use, input contract, evaluation method and limitations.
-For the recorded numerical environment, install `requirements-repro.txt` in a fresh virtual environment.
+If you find this project useful, feel free to explore the repository and its implementation.

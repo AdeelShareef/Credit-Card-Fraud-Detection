@@ -1,6 +1,7 @@
 {
   "selected_model": "Random Forest",
   "random_state": 42,
+  "data_sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89",
   "environment": {
     "scikit_learn": "1.6.1",
     "numpy": "1.26.4",
@@ -30,6 +31,5 @@
       26,
       69
     ]
-  ],
-  "data_sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89"
+  ]
 }
